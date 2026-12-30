@@ -1,29 +1,52 @@
-## TUN 模式无法开启
-
-- Tun 模式需要管理员权限，请先安装并开启服务模式后再使用 Tun 模式。
-- Mac/Linux 用户也可以在`设置`->`Clash 内核`,点击 ⚙️ 图标，点击"授权"。
-
 ## 找不到系统文件 os error
 
 问题原因:
 
-1. 内核文件损坏，没找到内核。
+1. 内核或配置文件损坏，没找到内核。
 2. 内核文件被杀毒软件删除或添加到了隔离列表。
 
 解决方案:
 
-1. 如果文件损坏，删除老配置，卸载老版本，重新安装。
+1. 左侧菜单“设置”，右下方找到“配置目录”，删除里面所有文件，重启软件；如果还是不行，则卸载老版本，重新安装。
 2. 如果被杀毒软件误伤，请将文件手动恢复并添加到白名单。
+3. 删除所有数据(**Win**) `rm ~\AppData\Roaming\io.github.clash-verge-rev.clash-verge-rev -r -fo`
+
+## 代理后有部分网站无法访问
+
+问题原因：
+
+1. 可能是其它程序占用代理端口，默认代理端口是**7897**。
+2. 用过不正经的加速器(包括但不限于游戏加速器)，篡改系统`hosts`。
+
+解决方案：
+
+- 检查系统`hosts`，删除不正常的条目。
+- Windows： `C:\Windows\System32\drivers\etc\hosts`
+- Linux/MacOS: `/etc/hosts`
+
+## 节点测速超时或直连网站打不开时检查 DNS
+
+如果节点测速超时，或某个网站绕过 Clash Verge Rev 时能打开、经过应用却打不开，可以先在日志中查看是否有 `dns resolve failed` 等域名解析错误。进入「设置 → Verge 高级设置 → 当前配置」，核对生效的 `dns`。订阅、DNS 覆写和扩展都可能影响这里的值。[扩展配置与脚本](../guide/extend.md)
+
+- **使用域名的节点测速超时。** 检查 `proxy-server-nameserver` 和匹配的 `proxy-server-nameserver-policy` 所选的解析服务器能否从当前网络访问。如果系统 DNS 能解析该节点域名，可以在对应的 DNS 配置中使用 `system`。
+- **网站命中 `DIRECT` 规则后仍打不开。** 当 `direct-nameserver` 已配置且 `direct-nameserver-follow-policy` 为 `true` 时，若域名匹配 `nameserver-policy`，就会使用该策略选定的解析服务器。若这个服务器在当前网络不可达，而系统 DNS 能解析该域名，可以把该域名对应的策略改为 `system`。
+
+修改后重新测试受影响的节点或网站。各字段的含义见 [Mihomo DNS 配置文档](https://wiki.metacubex.one/config/dns/)。
 
 ## 日志过大，占满磁盘
 
 解决方案: 可以将日志等级设置为 `Silent` 或 `Error`，并在 `杂项设置` 中设置自动清理日志间隔。
 
+```powershell
+# For Windows
+rm ~\AppData\Roaming\io.github.clash-verge-rev.clash-verge-rev\logs -r -fo
+```
+
 ## 导入订阅报错 401
 
 ![导入订阅报错](../assets/faq/other/subscibe_import_error.png)
 
-解决方案: 卸载重装。
+解决方案: 左侧菜单“设置”，右下方找到“配置目录”，删除里面所有文件，重启软件；如果还是不行，则卸载老版本，重新安装。
 
 ## 导入订阅报错 无效的证书
 
@@ -38,12 +61,14 @@
 配置文件添加（版本号不重要，含有 `clash-verge` 字样即可）。
 
 ```yaml
-global-ua: clash-verge/v1.6.0
+global-ua: clash-verge/v2.2.0
 ```
 
 ## 在命令行中使用代理
 
 在设置页的**复制环境变量类型**选项中选择要使用的命令行类型（`PowerShell`，`Bash`，`CMD`），然后右键屏幕右下方系统托盘里的小图标，选择 `复制环境变量` 即可复制对应的命令行环境变量。然后在命令行中执行对应的命令即可使用代理。
+
+**复制环境变量得到的IP始终是`127.0.0.1`?**  添加系统环境变量`CLASH_VERGE_REV_IP`，值填写为你想要的IP地址，重启应用再复制。
 
 ## 无法访问公司内网域名
 
@@ -59,6 +84,8 @@ dns:
   nameserver-policy:
     '+.helloworld.com': '10.10.10.1'
 ```
+
+如果这段写在扩展配置中，它会替换订阅自带的整个 `nameserver-policy`（`v2.5.5` 起）。需要保留订阅原有的条目时，把它们一并写上，或改用扩展脚本追加，见[扩展配置与脚本](../guide/extend.md)。
 
 ## GPU 异常占用高
 
